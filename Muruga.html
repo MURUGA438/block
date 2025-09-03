@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Decentralized Image Storage (Responsive)</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --card: #11161d;
+      --text: #e7edf5;
+      --muted: #9db0c3;
+      --accent: #4aa5ff;
+      --accent-2: #7c4dff;
+      --ring: rgba(74,165,255,.45);
+      --radius: 16px;
+      --gap: 14px;
+    }
+
+    /* Light mode fallback */
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f7f9fc;
+        --card: #ffffff;
+        --text: #0f1720;
+        --muted: #5b6b7c;
+        --accent: #2563eb;
+        --accent-2: #7c3aed;
+        --ring: rgba(37,99,235,.25);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 70% -10%, rgba(124,77,255,.15), transparent 60%),
+                  radial-gradient(800px 600px at -10% 110%, rgba(74,165,255,.18), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 32px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: calc(var(--gap) * 1.2);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 18px;
+      border-radius: var(--radius);
+      background: color-mix(in oklab, var(--card), transparent 8%);
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      border: 1px solid color-mix(in oklab, var(--muted), transparent 70%);
+    }
+
+    h1 {
+      font-size: clamp(20px, 2.2vw, 28px);
+      margin: 0;
+      letter-spacing: 0.3px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: calc(var(--gap) * 1.2);
+    }
+
+    @media (min-width: 860px) {
+      .grid { grid-template-columns: 360px 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid color-mix(in oklab, var(--muted), transparent 70%);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+
+    .stack { display: grid; gap: var(--gap); }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    button, .btn {
+      appearance: none;
+      border: 1px solid color-mix(in oklab, var(--accent), transparent 35%);
+      background: linear-gradient(180deg, color-mix(in oklab, var(--accent), white 8%) 0%, var(--accent) 100%);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .05s ease, box-shadow .2s ease, filter .2s ease;
+      box-shadow: 0 6px 16px color-mix(in oklab, var(--accent), transparent 70%);
+    }
+
+    button.secondary {
+      background: linear-gradient(180deg, color-mix(in oklab, var(--accent-2), white 8%) 0%, var(--accent-2) 100%);
+      border-color: color-mix(in oklab, var(--accent-2), transparent 35%);
+      box-shadow: 0 6px 16px color-mix(in oklab, var(--accent-2), transparent 70%);
+    }
+
+    button.ghost {
+      background: transparent;
+      color: var(--text);
+      border-color: color-mix(in oklab, var(--muted), transparent 55%);
+      box-shadow: none;
+    }
+
+    button:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+    button:active { transform: translateY(1px) scale(0.99); }
+
+    .helper { font-size: 13px; color: var(--muted); }
+    #walletAddress { font-weight: 700; color: #3ddc84; word-break: break-all; }
+
+    .uploader {
+      display: grid;
+      gap: var(--gap);
+    }
+
+    .dropzone {
+      border: 2px dashed color-mix(in oklab, var(--muted), transparent 35%);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      background: color-mix(in oklab, var(--card), transparent 6%);
+    }
+
+    .dropzone.dragover { border-color: var(--accent); background: color-mix(in oklab, var(--accent), transparent 92%); }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px dashed color-mix(in oklab, var(--muted), transparent 45%);
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .preview-wrap {
+      display: grid;
+      gap: var(--gap);
+    }
+
+    #imageDisplay {
+      width: 100%;
+      max-height: 420px;
+      object-fit: contain;
+      border-radius: 14px;
+      background: #0a0a0a;
+      border: 1px solid color-mix(in oklab, var(--muted), transparent 70%);
+    }
+
+    .images-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: var(--gap);
+    }
+
+    .stored-image {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid color-mix(in oklab, var(--muted), transparent 70%);
+      background: #0a0a0a;
+    }
+
+    .section-title { margin: 8px 0 4px; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card">
+      <h1>Decentralized Image Storage</h1>
+      <div class="row">
+        <button id="connectWallet" title="Connect MetaMask">Connect Wallet</button>
+        <button id="viewImagesButton" class="ghost" title="Show previously stored images">View Stored Images</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Controls / Sidebar -->
+      <section class="card stack">
+        <div>
+          <div class="helper">Wallet</div>
+          <div id="walletAddress">Not connected</div>
+        </div>
+
+        <div class="uploader">
+          <div class="helper">Upload Image</div>
+          <div id="dropzone" class="dropzone" aria-label="Drop image here or use file picker">
+            Drag & drop an image here
+          </div>
+          <input type="file" id="fileInput" accept="image/*" />
+
+          <div class="row">
+            <button id="uploadButton" class="secondary">Upload Image</button>
+            <button id="clearButton" class="ghost">Clear</button>
+          </div>
+          <p class="helper">This demo only previews locally. You can later plug this into IPFS / a smart contract.</p>
+        </div>
+      </section>
+
+      <!-- Preview / Gallery -->
+      <section class="card preview-wrap">
+        <div>
+          <div class="section-title">Latest Uploaded Image</div>
+          <img id="imageDisplay" alt="Uploaded image will appear here" />
+        </div>
+
+        <div>
+          <div class="section-title">Previously Stored Images</div>
+          <div id="storedImages" class="images-grid"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Include web3.js from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/web3@1.7.3/dist/web3.min.js"></script>
+
+  <script>
+    let web3;
+    let userAccount;
+
+    // Connect MetaMask
+    async function connectWallet() {
+      if (typeof window.ethereum !== "undefined") {
+        try {
+          const accounts = await ethereum.request({ method: "eth_requestAccounts" });
+          userAccount = accounts[0];
+          document.getElementById("walletAddress").innerText = "Connected: " + userAccount;
+          web3 = new Web3(window.ethereum);
+        } catch (error) {
+          console.error("User rejected connection", error);
+        }
+      } else {
+        alert("MetaMask not detected. Please install the MetaMask extension!");
+      }
+    }
+
+    // Local in-memory gallery
+    const gallery = [];
+
+    // Handle upload (demo only)
+    function uploadImage() {
+      const fileInput = document.getElementById("fileInput");
+      if (!fileInput.files || fileInput.files.length === 0) {
+        alert("Please select an image first!");
+        return;
+      }
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        document.getElementById("imageDisplay").src = dataUrl;
+        gallery.unshift(dataUrl); // keep latest first
+        renderStoredImages();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Drag & Drop support
+    const dropzone = document.getElementById('dropzone');
+
+    function preventDefaults(e){ e.preventDefault(); e.stopPropagation(); }
+
+    ["dragenter", "dragover", "dragleave", "drop"].forEach(evt => {
+      dropzone.addEventListener(evt, preventDefaults, false);
+    });
+
+    ["dragenter", "dragover"].forEach(evt => {
+      dropzone.addEventListener(evt, () => dropzone.classList.add('dragover'));
+    });
+    ["dragleave", "drop"].forEach(evt => {
+      dropzone.addEventListener(evt, () => dropzone.classList.remove('dragover'));
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+      if (!files || files.length === 0) return;
+      const file = files[0];
+      if (!file.type.startsWith('image/')) {
+        alert('Please drop an image file.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const dataUrl = ev.target.result;
+        document.getElementById("imageDisplay").src = dataUrl;
+        gallery.unshift(dataUrl);
+        renderStoredImages();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // View stored images (no-op here since we auto-render, but kept for compatibility)
+    function viewStoredImages() {
+      renderStoredImages();
+    }
+
+    // Clear preview
+    function clearPreview() {
+      document.getElementById("imageDisplay").removeAttribute('src');
+    }
+
+    function renderStoredImages() {
+      const storedImagesDiv = document.getElementById("storedImages");
+      storedImagesDiv.innerHTML = "";
+      gallery.forEach(src => {
+        const img = document.createElement("img");
+        img.src = src;
+        img.className = "stored-image";
+        storedImagesDiv.appendChild(img);
+      });
+    }
+
+    // Event Listeners
+    document.getElementById("connectWallet").addEventListener("click", connectWallet);
+    document.getElementById("uploadButton").addEventListener("click", uploadImage);
+    document.getElementById("viewImagesButton").addEventListener("click", viewStoredImages);
+    document.getElementById("clearButton").addEventListener("click", clearPreview);
+  </script>
+</body>
+</html>
